@@ -173,6 +173,7 @@ export default function HvacPage() {
         <div id="faq" data-section="faq">
           <FaqSplitText
             sideTitle="Frequently Asked Questions"
+            sideDescription="Find quick answers to common questions about services and scheduling."
             buttons={[{ text: "Contact Us", href: "#contact" }]}
             buttonAnimation="slide-up"
             faqsAnimation="slide-up"
