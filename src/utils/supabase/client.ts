@@ -1,4 +1,4 @@
-import { createBrowserClient } from '@supabase/ssr';
+import { createBrowserClient } from '@supabase/supabase-js';
 
 export function createClient() {
   return createBrowserClient(
