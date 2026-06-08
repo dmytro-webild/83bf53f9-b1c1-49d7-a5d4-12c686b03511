@@ -37,6 +37,7 @@ export default function HvacPage() {
               { name: "About", id: "about" },
               { name: "Testimonials", id: "testimonials" },
               { name: "Contact", id: "contact" },
+              { name: "Sign Up", id: "/signup" }
             ]}
             button={{ text: "Get a Quote", href: "#contact" }}
             animateOnLoad={false}
