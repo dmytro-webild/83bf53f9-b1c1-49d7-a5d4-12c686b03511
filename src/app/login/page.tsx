@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
+import { getSupabaseClient } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import Input from "@/components/form/Input";
 import ButtonBounceEffect from "@/components/button/ButtonBounceEffect/ButtonBounceEffect";
@@ -14,7 +14,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isLogin, setIsLogin] = useState(true); // true for login, false for signup
   const router = useRouter();
-  const supabase = createClientComponentClient();
+  const supabase = getSupabaseClient();
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,16 +27,15 @@ export default function LoginPage() {
           email,
           password,
           options: {
-            emailRedirectTo: `${location.origin}/auth/callback`, // Assuming you have a callback route for email confirmation
+            emailRedirectTo: `${location.origin}/auth/callback`,
           },
         });
 
     if (error) {
       setError(error.message);
     } else {
-      // Redirect to home or dashboard after successful login/signup
       router.push("/");
-      router.refresh(); // Refresh session
+      router.refresh();
     }
     setLoading(false);
   };
@@ -92,7 +91,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => {
                 setIsLogin(!isLogin);
-                setError(null); // Clear errors when toggling form
+                setError(null);
               }}
               className="font-medium text-primary-cta hover:underline"
             >
