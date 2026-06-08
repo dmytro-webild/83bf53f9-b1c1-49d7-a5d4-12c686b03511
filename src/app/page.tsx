@@ -230,6 +230,7 @@ export default function HvacPage() {
                   { label: "Testimonials", href: "#testimonials" },
                   { label: "FAQ", href: "#faq" },
                   { label: "Contact", href: "#contact" },
+                  { label: "Sign Up", href: "/signup" }
                 ],
               },
               {
