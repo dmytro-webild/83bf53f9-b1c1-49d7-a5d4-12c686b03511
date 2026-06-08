@@ -6,35 +6,7 @@ import NavbarLayoutFloatingInline from "@/components/navbar/NavbarLayoutFloating
 import Input from '@/components/form/Input';
 import ButtonTextShift from '@/components/button/ButtonTextShift/ButtonTextShift';
 import ReactLenis from 'lenis/react';
-
-// Placeholder for Supabase client. In a real application, this would be configured securely
-// with environment variables and potentially a dedicated utility file.
-const supabase = {
-  auth: {
-    signUp: async ({ email, password }: { email: string, password: string }) => {
-      console.log('Simulating Supabase sign-up:', { email, password });
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      if (email === 'test@example.com' && password === 'password123') {
-        return { data: { user: { email } }, error: null };
-      } else if (password.length < 6) {
-        return { data: null, error: { message: 'Password too short' } };
-      } else {
-        return { data: { user: { email } }, error: null };
-      }
-    },
-    signInWithPassword: async ({ email, password }: { email: string, password: string }) => {
-      console.log('Simulating Supabase sign-in:', { email, password });
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      if (email === 'test@example.com' && password === 'password123') {
-        return { data: { user: { email } }, error: null };
-      } else {
-        return { data: null, error: { message: 'Invalid credentials' } };
-      }
-    },
-  },
-};
+import { getSupabaseClient } from "@/lib/supabase";
 
 export default function SignupPage() {
   const [email, setEmail] = useState('');
@@ -42,6 +14,7 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const supabase = getSupabaseClient();
 
   const validateEmail = (email: string) => {
     const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2}))$/;
@@ -63,7 +36,13 @@ export default function SignupPage() {
     }
 
     setLoading(true);
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${location.origin}/auth/callback`,
+      },
+    });
     setLoading(false);
 
     if (error) {
@@ -99,7 +78,6 @@ export default function SignupPage() {
       setError(error.message);
     } else if (data.user) {
       setMessage('Signed in successfully!');
-      // Redirect or update UI for authenticated user
     } else {
       setError('An unexpected error occurred during sign-in.');
     }
@@ -169,14 +147,14 @@ export default function SignupPage() {
               </div>
               <ButtonTextShift
                 text={loading ? 'Loading...' : 'Sign Up'}
-                onClick={handleSignUp}
+                onClick={(e) => handleSignUp(e)}
                 disabled={loading}
                 className="w-full bg-primary-cta text-primary-foreground hover:bg-primary-cta/90 transition-colors"
                 type="submit"
               />
               <ButtonTextShift
                 text={loading ? 'Loading...' : 'Sign In'}
-                onClick={handleSignIn}
+                onClick={(e) => handleSignIn(e)}
                 disabled={loading}
                 className="w-full bg-secondary-cta text-secondary-foreground hover:bg-secondary-cta/90 transition-colors"
                 type="submit"
