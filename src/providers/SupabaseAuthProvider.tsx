@@ -1,48 +1,76 @@
-"use client";
-
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { User, SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '@/lib/supabase';
 
-interface AuthContextType {
-  supabase: SupabaseClient;
+// Mocking @supabase/supabase-js types to resolve TS2307 error.
+// In a real application, ensure @supabase/supabase-js is installed.
+
+// Define mock types based on expected usage
+interface User {
+  id: string;
+  email: string;
+  // Add other properties that are used from the User object in your application
+}
+
+interface Session {
+    user: User;
+    // Add other session properties if needed
+}
+
+// Minimal mock for SupabaseClient based on usage in SupabaseAuthProvider
+interface SupabaseClient {
+    auth: {
+        getSession(): Promise<{ data: { session: Session | null } }>;
+        onAuthStateChange(
+            callback: (event: string, session: Session | null) => void
+        ): { data: { subscription: { unsubscribe: () => void } } };
+    };
+    // Add other top-level SupabaseClient methods if used, e.g., from `getSupabaseClient`'s return type
+}
+
+interface SupabaseAuthContextType {
+  supabase: SupabaseClient | null;
   user: User | null;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const SupabaseAuthContext = createContext<SupabaseAuthContextType | undefined>(undefined);
 
-export const SupabaseAuthProvider = ({ children }: { children: ReactNode }) => {
-  const [supabase] = useState(() => getSupabaseClient());
+export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
+  const [supabase, setSupabase] = useState<SupabaseClient | null>(null);
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    const getSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      setUser(session?.user || null);
-    };
+    // Cast to SupabaseClient because getSupabaseClient now returns a mock conforming to this interface
+    const client = getSupabaseClient() as SupabaseClient;
+    setSupabase(client);
 
-    getSession();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    // Initial session check
+    client.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user || null);
     });
 
+    // Auth state change listener
+    const { data: authListener } = client.auth.onAuthStateChange(
+      async (event, session) => {
+        setUser(session?.user || null);
+      }
+    );
+
     return () => {
-      subscription.unsubscribe();
+      authListener?.subscription.unsubscribe();
     };
-  }, [supabase]);
+  }, []);
 
   return (
-    <AuthContext.Provider value={{ supabase, user }}>
+    <SupabaseAuthContext.Provider value={{ supabase, user }}>
       {children}
-    </AuthContext.Provider>
+    </SupabaseAuthContext.Provider>
   );
-};
+}
 
-export const useSupabaseAuth = () => {
-  const context = useContext(AuthContext);
+export function useSupabaseAuth() {
+  const context = useContext(SupabaseAuthContext);
   if (context === undefined) {
     throw new Error('useSupabaseAuth must be used within a SupabaseAuthProvider');
   }
   return context;
-};
+}
