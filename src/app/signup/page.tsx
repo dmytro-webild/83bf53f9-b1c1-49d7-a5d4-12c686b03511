@@ -21,8 +21,7 @@ export default function SignupPage() {
     return re.test(String(email).toLowerCase());
   };
 
-  const handleSignUp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSignUp = async () => {
     setError(null);
     setMessage(null);
 
@@ -56,8 +55,7 @@ export default function SignupPage() {
     }
   };
 
-  const handleSignIn = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSignIn = async () => {
     setError(null);
     setMessage(null);
 
@@ -147,17 +145,17 @@ export default function SignupPage() {
               </div>
               <ButtonTextShift
                 text={loading ? 'Loading...' : 'Sign Up'}
-                onClick={(e) => handleSignUp(e)}
+                onClick={handleSignUp}
                 disabled={loading}
                 className="w-full bg-primary-cta text-primary-foreground hover:bg-primary-cta/90 transition-colors"
-                type="submit"
+                type="button"
               />
               <ButtonTextShift
                 text={loading ? 'Loading...' : 'Sign In'}
-                onClick={(e) => handleSignIn(e)}
+                onClick={handleSignIn}
                 disabled={loading}
                 className="w-full bg-secondary-cta text-secondary-foreground hover:bg-secondary-cta/90 transition-colors"
-                type="submit"
+                type="button"
               />
             </form>
           </div>
